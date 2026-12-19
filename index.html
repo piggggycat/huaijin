@@ -263,11 +263,8 @@
   }
   .about-bar-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
   .about-bar .about-brand{font-family:var(--serif);font-weight:900;font-size:1.25rem;letter-spacing:.04em}
-  .about-close{
-    display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);cursor:pointer;
-    font-family:var(--sans);font-weight:700;font-size:.95rem;color:var(--ink);padding:10px 20px;border-radius:999px;min-height:46px;
-  }
-  .about-close:hover{color:var(--gold-deep);border-color:var(--gold)}
+  .about-close{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(180deg,#fffdf6,#f7ecd2);border:1px solid #c9a84c;cursor:pointer;font-family:var(--serif);font-weight:600;font-size:.98rem;letter-spacing:.14em;color:#8a6d1f;padding:9px 22px 9px 18px;border-radius:999px;min-height:44px;box-shadow:0 2px 10px rgba(201,168,76,.22),inset 0 0 0 3px rgba(255,253,246,.9);transition:all .2s ease}
+.about-close:hover{color:#6f5512;border-color:#b8860b;background:linear-gradient(180deg,#fff8e6,#f3dfae);box-shadow:0 4px 16px rgba(201,168,76,.35);transform:translateY(-1px)}
   .about-close:focus-visible{outline:2px dashed var(--gold);outline-offset:3px}
   .about-body{max-width:880px;margin:0 auto;padding:64px 24px calc(72px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .about-head{text-align:center;margin-bottom:48px}
@@ -401,7 +398,7 @@
       <a href="#work">经历</a>
       <a href="#ai">AI 项目</a>
       <a href="#timeline">时间线</a>
-      <a href="#contact">联系</a>
+      <a href="#contact" data-about-open>联系</a>
     </nav>
   </div>
 </header>
@@ -820,7 +817,7 @@
   <div class="about-bar">
     <div class="wrap about-bar-inner">
       <span class="about-brand">刘怀瑾</span>
-      <button class="about-close" type="button" data-about-close aria-label="关闭关于我，回到主页">✕ 关闭</button>
+      <button class="about-close" type="button" data-about-close aria-label="关闭关于我，回到主页"><span aria-hidden="true" style="color:#c9a84c">✦</span> 关闭</button>
     </div>
   </div>
   <div class="about-body">
@@ -869,10 +866,36 @@
       </section>
     </div>
 
-    <div class="contact-row" aria-label="联系方式">
-      <div class="contact-item"><span class="k">微信</span><span class="v">ARoomofOneisOwn</span></div>
-      <a class="contact-item" href="mailto:lily2660940616@163.com"><span class="k">邮箱</span><span class="v">lily2660940616@163.com</span></a>
-      <a class="contact-item" href="tel:+8617673020182"><span class="k">电话</span><span class="v">176-7302-0182</span></a>
+    <div id="aboutContact" aria-label="联系方式" style="background:#241a12;border-radius:24px;padding:28px;margin:28px 0;color:#f5ead6">
+      <h3 style="margin:0 0 8px;font-size:28px">Connect</h3>
+      <p style="margin:0 0 20px;opacity:.85">要不要跟我聊聊呢？微信、电话、邮箱，哪个方便用哪个。</p>
+      <div class="foot-contact-list">
+          <button class="foot-contact" id="copyWechatAbout" type="button" aria-label="复制微信号 ARoomofOneisOwn">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01" stroke-width="2.4"/></svg>
+            <span class="meta">
+              <span class="k">微信 WECHAT</span>
+              <span class="v">ARoomofOneisOwn</span>
+              <span class="act" id="wechatActAbout">点一下复制微信号</span>
+            </span>
+          </button>
+          <a class="foot-contact" href="tel:+8617673020182" aria-label="拨打电话 176-7302-0182">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg>
+            <span class="meta">
+              <span class="k">电话 PHONE</span>
+              <span class="v">176-7302-0182</span>
+              <span class="act">点一下直接拨打</span>
+            </span>
+          </a>
+          <a class="foot-contact" href="mailto:lily2660940616@163.com" aria-label="发送邮件到 lily2660940616@163.com">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+            <span class="meta">
+              <span class="k">邮箱 EMAIL</span>
+              <span class="v small">lily2660940616@163.com</span>
+              <span class="act">点一下写邮件</span>
+            </span>
+          </a>
+        </div>
+      
     </div>
 
     <section aria-label="我对做品牌、做内容的感悟">
@@ -902,7 +925,7 @@
 
     <div class="about-actions">
       <button class="cta" type="button" data-about-goto="#work">看看我的经历 ↓</button>
-      <button class="ghost-btn" type="button" data-about-goto="#contact">联系我</button>
+      <button class="ghost-btn" type="button" data-about-scroll="#aboutContact">联系我</button>
       <button class="ghost-btn" type="button" data-about-close>回到主页</button>
     </div>
   </div>
@@ -976,6 +999,12 @@
   overlay.querySelectorAll("[data-about-close]").forEach(function(el){
     el.addEventListener("click", closeAbout);
   });
+  overlay.querySelectorAll("[data-about-scroll]").forEach(function(el){
+    el.addEventListener("click", function(){
+      var t = overlay.querySelector(el.getAttribute("data-about-scroll"));
+      if(t) t.scrollIntoView({behavior:"smooth", block:"start"});
+    });
+  });
   overlay.querySelectorAll("[data-about-goto]").forEach(function(el){
     el.addEventListener("click", function(){
       var target = document.querySelector(el.getAttribute("data-about-goto"));
@@ -1024,6 +1053,8 @@
   /* 复制微信号 */
   var wechatBtn = document.getElementById("copyWechat");
   var wechatAct = document.getElementById("wechatAct");
+  var wechatBtnAbout = document.getElementById("copyWechatAbout");
+  if(wechatBtnAbout){ wechatBtnAbout.addEventListener("click", function(){ if(navigator.clipboard) navigator.clipboard.writeText("ARoomofOneisOwn"); var a=document.getElementById("wechatActAbout"); if(a) a.textContent="复制好了 ✓ 去微信添加我吧"; }); }
   if(wechatBtn && wechatAct){
     wechatBtn.addEventListener("click", function(){
       function done(){
