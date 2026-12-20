@@ -393,13 +393,13 @@
 
 <header>
   <div class="wrap nav">
-    <a class="brand" href="#about" data-about-open aria-haspopup="dialog" title="点开看更完整的自我介绍">刘怀瑾<span class="brand-hint">点我的名字可以看到更完整的自我介绍</span></a>
+    <a class="brand" href="#about" data-about-open onclick="var o=document.getElementById('aboutOverlay');if(o){o.hidden=false;o.scrollTop=0;document.body.classList.add('about-open');}return false;" aria-haspopup="dialog" title="点开看更完整的自我介绍">刘怀瑾<span class="brand-hint">点我的名字可以看到更完整的自我介绍</span></a>
     <nav aria-label="页面导航">
       <a href="#explore">探索</a>
       <a href="#work">经历</a>
       <a href="#ai">AI 项目</a>
       <a href="#timeline">时间线</a>
-      <a href="#contact" data-about-open>联系</a>
+      <a href="#contact" data-about-open onclick="var o=document.getElementById('aboutOverlay');if(o){o.hidden=false;o.scrollTop=0;document.body.classList.add('about-open');}return false;">联系</a>
     </nav>
   </div>
 </header>
@@ -423,7 +423,7 @@
         <path d="M36 2.5 l1.2 3 3 1.2 -3 1.2 -1.2 3 -1.2 -3 -3 -1.2 3 -1.2 Z" fill="#c9a84c" stroke="none"/>
         <circle cx="36" cy="69.5" r="1.2" fill="#c9a84c" stroke="none"/>
       </g></svg>
-    <h1><button class="hero-name" type="button" data-about-open aria-haspopup="dialog" title="点开看更完整的自我介绍">刘怀瑾</button></h1>
+    <h1><button class="hero-name" type="button" data-about-open onclick="var o=document.getElementById('aboutOverlay');if(o){o.hidden=false;o.scrollTop=0;document.body.classList.add('about-open');}" aria-haspopup="dialog" title="点开看更完整的自我介绍">刘怀瑾</button></h1>
     <p class="roles">内容运营<span class="dot-sep">·</span>IP 操盘手<span class="dot-sep">·</span>AI 产品探索者</p>
     <p class="lede"><span class="lede-line">市场营销出身，在芒果 TV、阿里、美团做过宣发、整合营销和商务拓展。</span><span class="lede-line">自己创过业、起过号，现在用 AI 做出了四个产品。</span></p>
     <p class="scroll-hint">Scroll to Explore<span class="arrow" aria-hidden="true">↓</span></p>
