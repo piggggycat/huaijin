@@ -399,7 +399,7 @@
       <a href="#work">经历</a>
       <a href="#ai">AI 项目</a>
       <a href="#timeline">时间线</a>
-      <a href="#contact" data-about-open onclick="var o=document.getElementById('aboutOverlay');if(o){o.hidden=false;o.scrollTop=0;document.body.classList.add('about-open');}return false;">联系</a>
+      <a href="#contact" onclick="var o=document.getElementById('aboutOverlay');if(o){o.hidden=false;document.body.classList.add('about-open');var t=document.getElementById('aboutContact');if(t){t.scrollIntoView({behavior:'auto',block:'start'});}}return false;">联系</a>
     </nav>
   </div>
 </header>
