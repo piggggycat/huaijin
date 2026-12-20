@@ -428,6 +428,22 @@
     <p class="lede"><span class="lede-line">市场营销出身，在芒果 TV、阿里、美团做过宣发、整合营销和商务拓展。</span><span class="lede-line">自己创过业、起过号，现在用 AI 做出了四个产品。</span></p>
     <p class="scroll-hint">Scroll to Explore<span class="arrow" aria-hidden="true">↓</span></p>
   </section>
+  <script>
+  /* 提前绑定点名字打开关于我，避免页面还没加载完时点了没反应 */
+  document.querySelectorAll("[data-about-open]").forEach(function(el){
+    el.addEventListener("click", function(e){
+      e.preventDefault();
+      var overlay = document.getElementById("aboutOverlay");
+      if(overlay){
+        overlay.hidden = false;
+        overlay.scrollTop = 0;
+        document.body.classList.add("about-open");
+      } else {
+        location.hash = "about";
+      }
+    });
+  });
+  </script>
 
   <!-- Explore：可点开探索的板块 -->
   <section class="section band" id="explore">
@@ -934,6 +950,7 @@
   document.querySelectorAll("[data-about-open]").forEach(function(el){
     el.addEventListener("click", function(e){ e.preventDefault(); openAbout(el); });
   });
+  if(location.hash === "#about") openAbout(null);
   overlay.querySelectorAll("[data-about-close]").forEach(function(el){
     el.addEventListener("click", closeAbout);
   });
