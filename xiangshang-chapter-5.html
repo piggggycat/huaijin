@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>向上社交：终局·觉醒之巅</title>
+    <style>
+        :root { --gold: #d4af37; --bg: #050505; }
+        body, html { margin: 0; padding: 0; height: 100%; background: #000; color: #eee; font-family: "PingFang SC", serif; overflow: hidden; }
+        #stage { display: grid; height: 100vh; grid-template-columns: 320px 1fr; }
+        #sidebar { background: #0a0a0a; border-right: 1px solid #333; padding: 40px; }
+        #main-area { display: flex; flex-direction: column; height: 100%; background: radial-gradient(circle at top, #1a1a1a 0%, #000 100%); }
+        #text-log { flex-grow: 1; padding: 50px 10%; overflow-y: auto; scroll-behavior: smooth; }
+        #choice-panel { min-height: 300px; background: rgba(10,10,10,0.95); border-top: 1px solid #444; padding: 30px 10%; display: flex; flex-direction: column; justify-content: center; }
+        .story-p { line-height: 2.2; font-size: 18px; color: #ccc; margin-bottom: 25px; animation: fadeIn 0.8s; white-space: pre-wrap; }
+        .opt-item { display: block; width: 100%; padding: 16px 20px; margin-bottom: 12px; background: #111; border: 1px solid #444; color: #ddd; cursor: pointer; text-align: left; transition: 0.2s; font-size: 16px; }
+        .opt-item:hover { border-color: var(--gold); background: #1a1a1a; transform: translateX(10px); }
+        .next-btn { background: var(--gold); color: #000; border: none; padding: 15px 50px; font-weight: bold; cursor: pointer; border-radius: 4px; display: block; margin: 0 auto; }
+        #final-screen { display: none; position: fixed; inset: 0; background: #050505; z-index: 9999; padding: 60px 15%; overflow-y: auto; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div id="stage">
+    <div id="sidebar">
+        <div style="font-size: 24px; color: var(--gold); border: 1px solid #333; padding: 20px; text-align: center; letter-spacing: 5px;">最终博弈</div>
+        <p style="font-size: 13px; color: #555; margin-top: 30px; line-height: 2;">博弈六转，方见本心。<br>此时的抉择，将决定三界的走向。</p >
+    </div>
+    <div id="main-area">
+        <div id="text-log"></div>
+        <div id="choice-panel"></div>
+    </div>
+</div>
+
+<div id="final-screen">
+    <h1 style="color:var(--gold); text-align:center; letter-spacing:10px;">三界博弈·终极判词</h1>
+    <div id="final-content" style="margin-top:40px; line-height:2; font-size:18px;"></div>
+    <div style="text-align:center; margin-top:50px; border-top:1px solid #333; padding-top:40px;">
+        <button onclick="killGame()" style="background:var(--gold); border:none; padding:15px 60px; font-weight:bold; cursor:pointer;">感悟已得，重回尘世</button>
+    </div>
+</div>
+
+<script>
+const storyData = {
+    // 第1次选择
+    s1: {
+        t: "凌霄宝殿。玉帝端坐高位，手中捏着你查封的御马监烂账，气氛凝重。‘悟空，这一路走来，你查到了朕的家门口，你到底想要什么？’",
+        o: [{t:"A", d:"“老孙只想要个清白，让这天下人看看谁在吞禄。”", n:"p1"},
+            {t:"B", d:"“陛下，这账本沉得压死人，我想让它变得轻一点。”", n:"p1"},
+            {t:"C", d:"（直视玉帝）“我想要陛下给这三界一个交代。”", n:"p1"}]
+    },
+    // 第1段剧情反馈
+    p1: {
+        t: "【剧情推进】\n玉帝缓缓闭上眼，御酒在杯中晃动。‘交代？三界是靠利益撑着的，你把贪腐连根拔起，三界官僚体系就会瞬间停摆。你所谓的清白，可能会让三界陷入更大的混乱。’他随手挥出一道通天镜，镜中显示出那些被你查处官员的眷属，正在被仇家清算，血流成河。",
+        n: "s2"
+    },
+    // 第2次选择
+    s2: {
+        t: "看着通天镜里的惨状，玉帝问你：‘你所谓的正义，若是以这千家万户的哀嚎为代价，你还要坚持吗？’",
+        o: [{t:"A", d:"“这是阵痛。长痛不如短痛，必须刮骨疗毒。”", n:"p2"},
+            {t:"B", d:"“若正义如此沉重，或许我们要找个更温和的法子。”", n:"p2"},
+            {t:"C", d:"“别拿这些吓唬老孙，这是官员的罪，不是我的错。”", n:"p2"}]
+    },
+    // 第2段剧情反馈
+    p2: {
+        t: "【剧情推进】\n玉帝叹了口气，挥散了幻象。‘看来你还没懂。那咱们谈点你懂的。花果山的猴子猴孙们，这几百年占山为王，按天条皆是重罪。只要朕一句话，那里就是一片焦土。’玉帝停顿片刻，露出一丝冷酷的笑：‘如果你把账本原件交给我销毁，花果山永享太平。’",
+        n: "s3"
+    },
+    // 第3次选择
+    s3: {
+        t: "面对家乡的安危，这是向上社交中最卑劣的‘交换’。你此时作何感想？",
+        o: [{t:"A", d:"（咬牙切齿）“拿老孙的家底威胁我，这账本我更留不得！”", n:"p3"},
+            {t:"B", d:"（深感纠结）“为了众生保全，这账本……未必不能销毁。”", n:"p3"},
+            {t:"C", d:"（反客为主）“陛下，若我手里的备份流传出去，花果山更不安全。”", n:"p3"}]
+    },
+    // 第3段剧情反馈
+    p3: {
+        t: "【剧情推进】\n大殿内突然雷电交加，哪吒与杨戬等一众神将现身，围在了你四周。玉帝站起身，威压降临：‘悟空，朕可以封你为“三界督查使”，位在四御之下。这权力，朕只给你。你只需要点头，然后当着众神的面，烧了它。’",
+        n: "s4"
+    },
+    // 第4次选择
+    s4: {
+        t: "这是名利与良知的终极对撞。成为那个曾经你最讨厌的权臣，还是继续做个被追杀的妖？",
+        o: [{t:"A", d:"“权力若能用来改变黑暗，老孙坐这个位子又如何？”", n:"p4"},
+            {t:"B", d:"“陛下，这大圣的帽子太沉，老孙头疼，戴不下。”", n:"p4"},
+            {t:"C", d:"“想让老孙招安？除非陛下先把这几个权臣拿下。”", n:"p4"}]
+    },
+    // 第4段剧情反馈
+    p4: {
+        t: "【剧情推进】\n众神神色各异。有的人眼中带着期许，有的人带着杀机。玉帝递来一杯酒：‘这杯酒喝下去，你就是朕一人的心腹。你查谁，朕就办谁。这不就是你想要的向上社交吗？站在最高者的身边。’",
+        n: "s5"
+    },
+    // 第5次选择
+    s5: {
+        t: "你端起酒杯。殿外十万天兵的呐喊声震天动地。这是你最后一次退缩的机会。",
+        o: [{t:"A", d:"（一饮而尽）“为了权力去改造这天庭，我喝了。”", n:"p5"},
+            {t:"B", d:"（泼在地上）“这酒带着血腥味，老孙反胃！”", n:"p5"},
+            {t:"C", d:"（举杯问鼎）“陛下，若我喝了这酒，那您也得喝下一杯。”", n:"p5"}]
+    },
+    // 第5段剧情反馈
+    p5: {
+        t: "【剧情推进】\n酒杯碎地，局面瞬间失控。杨戬的长枪已抵住你的喉咙。玉帝屏退左右，大厅只剩你们二人。‘孙悟空，朕老了，需要一个继承者。你是这万年来唯一的变数。最后一步：把你脑中的“真相”抹去，朕把三界交给你。’",
+        n: "s6"
+    },
+    // 第6次选择
+    s6: {
+        t: "最后的最后。玉帝愿意放权，但要求你彻底放弃寻找‘真我’。你的最后抉择是：",
+        o: [{t:"A", d:"【归顺】为了生灵与秩序，接管天庭，接受规则。", n:"FIN_A"},
+            {t:"B", d:"【决裂】震碎一切！不做神佛，重回山林为妖。", n:"FIN_B"},
+            {t:"C", d:"【入局】建立暗部。在影子里制裁那些无法被审判的人。", n:"FIN_C"}]
+    }
+};
+
+function render(nodeId) {
+    const log = document.getElementById('text-log');
+    const hub = document.getElementById('choice-panel');
+    const node = storyData[nodeId];
+
+    if (nodeId.startsWith('FIN_')) {
+        showFinal(nodeId);
+        return;
+    }
+
+    if (node.o) { // 选择点
+        log.innerHTML = `<div class="story-p">${node.t}</div>`;
+        hub.innerHTML = node.o.map(i => `<button class="opt-item" onclick="render('${i.n}')"><b>[选项 ${i.t}]</b> ${i.d}</button>`).join('');
+    } else { // 剧情点
+        log.innerHTML = `<div class="story-p">${node.t}</div>`;
+        hub.innerHTML = `<button class="next-btn" onclick="render('${node.n}')">剧情阅读完毕，点击继续抉择</button>`;
+    }
+    log.scrollTop = 0;
+}
+
+function showFinal(id) {
+    const res = {
+        'FIN_A': "【安稳的官僚】你保全了秩序，却杀死了那个爱恨分明的孙悟空。你坐上了高位，却再也看不清底层的苦难。",
+        'FIN_B': "【孤傲的行者】你失去了一切权柄，再次成为三界的叛逆。但你握紧金箍棒的手，从未如此有力。",
+        'FIN_C': "【影之弈棋者】你进入了体制。你用最脏的手做最净的事。你成了另一个玉帝，或者是一个新的希望。"
+    };
+    document.getElementById('final-content').innerHTML = `
+        <div style="border:1px solid var(--gold); padding:30px; background:rgba(212,175,55,0.05); margin-bottom:40px;">
+            <h3 style="color:var(--gold)">最终结局：${res[id]}</h3>
+        </div>
+        <p><b>《向上社交》博弈结语：</b></p >
+        <p>在这六次沉重的抉择中，你经历了一个完整的博弈周期：从规则的试探、软肋的博取、权力的诱惑到最终的自我重塑。</p >
+        <p><b>向上社交的真谛：</b>无论你最后站在多高的地方，都请记得你第一次进入御马监时的初心。权力是手段，而“寻找自我”才是这一路博弈的终极母题。</p >
+    `;
+    document.getElementById('final-screen').style.display = 'block';
+}
+
+function killGame() {
+    document.body.innerHTML = `
+        <div style="background:#000; height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--gold);">
+            <h1 style="letter-spacing:10px;">感悟已得 尘缘已了</h1>
+            <p style="color:#444; margin-top:20px;">程序已彻底终止运行</p >
+            <p style="color:#222; font-size:12px;">（游戏虽然暂停，但生活仍在继续，祝你不忘初心，也祝你如愿以偿。）</p >
+        </div>
+    `;
+}
+
+window.onload = () => { render('s1'); };
+</script>
+</body>
+</html>

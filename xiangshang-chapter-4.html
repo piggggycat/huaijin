@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>向上社交：第四章 - 权力之巅的暗杀</title>
+    <style>
+        :root { --gold: #d4af37; --bg: #050505; --text: #ccc; --danger: #ff4500; }
+        body, html { margin: 0; padding: 0; height: 100%; background: #000; color: var(--text); font-family: "PingFang SC", serif; overflow: hidden; }
+        
+        #chapter-card { position: fixed; inset: 0; background: #000; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 2000; animation: fadeOut 3s forwards; animation-delay: 1.5s; }
+        
+        #stage { display: grid; height: 100vh; grid-template-columns: 320px 1fr; }
+        #sidebar { background: #0f0f11; border-right: 1px solid #333; padding: 40px; display: flex; flex-direction: column; }
+        .stat-label { font-size: 12px; color: #555; letter-spacing: 2px; margin-bottom: 5px; }
+        .stat-value { font-size: 22px; color: var(--gold); font-weight: bold; margin-bottom: 30px; }
+        
+        #main-area { display: flex; flex-direction: column; height: 100%; background: linear-gradient(135deg, #0a0a0b 0%, #1a1010 100%); position: relative; }
+        #text-log { flex-grow: 1; padding: 60px 100px; overflow-y: auto; scroll-behavior: smooth; }
+        #choice-panel { min-height: 280px; background: #0c0c0e; border-top: 2px solid #333; padding: 30px 100px; display: flex; flex-direction: column; justify-content: center; }
+
+        .story-p { line-height: 2.2; font-size: 17px; color: #bbb; margin-bottom: 25px; animation: fadeIn 0.6s; }
+        .thought { color: #aaa; font-style: italic; padding: 15px 25px; border-left: 3px solid var(--danger); background: rgba(255, 69, 0, 0.05); margin-bottom: 25px; }
+        .alert-box { background: rgba(255, 69, 0, 0.1); padding: 25px; border: 1px solid var(--danger); border-radius: 4px; margin-bottom: 25px; }
+        .speaker-name { color: var(--danger); font-weight: bold; font-size: 15px; margin-bottom: 10px; display: block; border-bottom: 1px solid #444; width: fit-content; padding-right: 30px; }
+
+        .opt-item { display: block; width: 100%; padding: 18px 25px; margin-bottom: 12px; background: #1a1a1c; border: 1px solid #444; color: #ddd; text-align: left; cursor: pointer; font-size: 15px; transition: 0.2s; }
+        .opt-item:hover { border-color: var(--danger); background: #2a1a1a; transform: translateX(10px); color: #fff; }
+        .tag { color: var(--danger); font-weight: bold; margin-right: 15px; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeOut { to { opacity: 0; visibility: hidden; } }
+    </style>
+</head>
+<body>
+
+<div id="chapter-card">
+    <div style="color: var(--danger); font-size: 18px; letter-spacing: 8px; margin-bottom: 20px;">第四卷</div>
+    <div style="color: #fff; font-size: 40px; letter-spacing: 12px;">权力之巅的暗杀</div>
+</div>
+
+<div id="stage">
+    <div id="sidebar">
+        <div style="width: 100%; height: 200px; background: #1a1a1c; border: 1px solid #444; margin-bottom: 30px; display: flex; align-items: center; justify-content: center; color: var(--gold); font-size: 20px;">三界钦差</div>
+        <div class="stat-label">官阶</div>
+        <div class="stat-value">五品御前核查使</div>
+        <div class="stat-label">权谋值</div>
+        <div class="stat-value" id="stat-val">320</div>
+    </div>
+    <div id="main-area">
+        <div id="text-log"></div>
+        <div id="choice-panel"></div>
+    </div>
+</div>
+
+<script>
+let currentStat = 320;
+
+const STORY_S4 = {
+    start: {
+        text: "深夜，御马监的灯火摇曳。你手中攥着密信，信上只有四个字：‘除猴务尽’。窗外的风声突然消失，取而代之的是一种死寂——那是顶尖刺客包围了这里的信号。",
+        thought: "杀了我，账本就成了废纸；活下去，我就是武将派系的梦魇。这些刺客是死士，硬拼只会引来更多‘谋反’的陷阱。",
+        choices: [
+            { t: "A", d: "（死守账本）紧抱卷宗，躲入桌底密道。", n: "death_fire" },
+            { t: "B", d: "（正面迎敌）祭出神兵，冲出门外大杀四方。", n: "death_trap" },
+            { t: "C", d: "（金蝉脱壳）将外袍披在稻草人身上，隐入房梁阴影。", n: "ambush_c" }
+        ]
+    },
+    ambush_c: {
+        text: "黑影滑入房内，寒芒瞬间将你的办公案几绞碎。领头的刺客揭下面罩，看着‘你’的背影冷笑道：‘孙大人，要怪就怪你手伸得太长。’",
+        choices: [{ t: "!", d: "刺客准备焚屋灭迹...", n: "counter_attack" }]
+    },
+    counter_attack: {
+        text: "你从房梁跃下，反手扣住刺客命门。‘这账本是假的，老孙的耐心是真的。’你冷冷开口，刺客眼中满是惊骇。",
+        thought: "他嘴里藏着毒，硬逼他只会让他自尽。我得用他的疑心来撕开缺口。",
+        choices: [
+            { t: "A", d: "（严刑逼供）“说出主使，饶你不死！”", n: "death_suicide" },
+            { t: "B", d: "（利诱）“武曲星君已把你当弃子，何必送命？”", n: "negotiate_1" },
+            { t: "C", d: "（攻心）“太白金星的人就在门外，正等着你杀了我，他好再杀了你灭口。”", n: "negotiate_2" }
+        ]
+    },
+    negotiate_1: {
+        text: "刺客冷笑一声，猛地咬碎毒药。在他看来，背叛主人的代价比死更可怕。线索断了。",
+        choices: [{ t: "!", d: "局势急转直下...", n: "death_suicide" }]
+    },
+    negotiate_2: {
+        text: "刺客的手抖了。天庭‘黑吃黑’的传统让他动摇了。他颤声问道：‘太白金星？他……他为什么要杀我？’",
+        choices: [
+            { t: "A", d: "“跟我走，去见星君对质。”", n: "death_scapegoat" },
+            { t: "B", d: "“签了这份口供，我保你出天牢。”", n: "negotiate_3" },
+            { t: "C", d: "“你唯一的活路，是带着假账本逃跑，故意让巡天监抓住。”", n: "final_trap_s4" }
+        ]
+    },
+    negotiate_3: {
+        text: "他签了字，但御马监外突然火光冲天。武曲星君的亲兵打算直接夷平这里，把人证物证一起烧成灰。",
+        choices: [{ t: "!", d: "火势蔓延...", n: "final_trap_s4" }]
+    },
+    final_trap_s4: {
+        text: "火势冲天。直接冲向凌霄殿会被截杀，躲起来会被烧死。这是一场关于‘政治预判’的终极豪赌。",
+        thought: "玉帝在看戏，太白在等收割。我得制造一个让太白金星不得不提前‘入场保护’的死局。",
+        choices: [
+            { t: "A", d: "（背水一战）大喊‘猪八戒造反啦！’，强行把水搅浑。", n: "chaos_win" },
+            { t: "B", d: "（引火烧身）将真账本丢进火里，赌太白会来抢救。", n: "death_fire" },
+            { t: "C", d: "（借势而行）让刺客跑向南天门引火，自己火遁直插太白官邸。", n: "win_stage_4" }
+        ]
+    },
+    win_stage_4: {
+        text: "<h2>【达成：第四章胜利】</h2><p class='story-p'>你出现在太白金星的卧房，将带血的口供拍在他面前。老狐狸苦笑一声，他知道这局他避不开了，必须亲自保你。武曲星君倒台在即，你正式踏入核心权力圈！</p >",
+        choices: [{ t: "NEXT", d: "开启最终章：封神一战", n: "finish" }]
+    },
+    death_fire: { text: "<h2>【结局：葬身火海】</h2><p class='story-p'>太白金星认为死掉的英雄比活着的你更有价值。他没来救你。博弈中，别太把自己当回事。</p >", choices: [{ t: "!", d: "重入轮回", n: "reset" }] },
+    death_suicide: { text: "<h2>【结局：线索断裂】</h2><p class='story-p'>刺客自尽，证据被烧毁。你被诬陷伪造证词，锒铛入狱。职场博弈，失手即是深渊。</p >", choices: [{ t: "!", d: "重入轮回", n: "reset" }] },
+    death_trap: { text: "<h2>【结局：孤勇之殇】</h2><p class='story-p'>你强冲困神阵，被围攻而死。记住：拳头再硬，也硬不过系统的抹杀。</p >", choices: [{ t: "!", d: "重入轮回", n: "reset" }] },
+    chaos_win: { text: "<h2>【结局：混乱幸存】</h2><p class='story-p'>你搅浑了水，活了下来，但失去了所有人的信任，未来步履维艰。</p >", choices: [{ t: "NEXT", d: "艰难前行", n: "finish" }] },
+    death_scapegoat: { text: "<h2>【结局：替死鬼】</h2><p class='story-p'>你直接带他去找太白金星，结果在路上被‘误杀’。太白金星笑着说：‘真遗憾。’</p >", choices: [{ t: "!", d: "重入轮回", n: "reset" }] }
+};
+
+function renderNode(key) {
+    if(key === 'reset') { location.reload(); return; }
+    if(key === 'finish') { alert("第四章通关！请准备进入第五章。"); return; }
+    
+    const node = STORY_S4[key];
+    const log = document.getElementById('text-log');
+    const hub = document.getElementById('choice-panel');
+    
+    let html = `<div class="story-p">${node.text}</div>`;
+    if(node.thought) html += `<div class="thought">${node.thought}</div>`;
+    
+    // 修复属性读取逻辑
+    if(node.quote) {
+        html += `<div class="alert-box"><span class="speaker-name">${node.quote.s}</span>“${node.quote.c}”</div>`;
+    }
+    
+    log.innerHTML = html;
+    log.scrollTop = 0;
+
+    hub.innerHTML = node.choices.map(c => `
+        <button class="opt-item" onclick="renderNode('${c.n}')">
+            ${c.t === '!' ? '' : '<span class="tag">[选项 '+c.t+']</span>'} ${c.d}
+        </button>
+    `).join('');
+}
+
+// 自动启动逻辑
+window.onload = () => {
+    setTimeout(() => {
+        document.getElementById('stage').style.display = 'grid';
+        renderNode('start');
+    }, 4000); // 预留章节卡片显示时间
+};
+</script>
+</body>
+</html>

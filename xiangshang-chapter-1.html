@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>向上社交：齐天大圣职场实录</title>
+    <style>
+        :root { --gold: #d4af37; --bg: #050505; --text: #ccc; --blue: #4a90e2; --red: #b00; }
+        body, html { margin: 0; padding: 0; height: 100%; background: #000; color: var(--text); font-family: "PingFang SC", serif; overflow: hidden; }
+        
+        /* 封面与仪式感 */
+        #cover, #chapter-card { position: fixed; inset: 0; background: #000; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 1000; }
+        .start-btn { padding: 15px 50px; background: none; border: 1px solid var(--gold); color: var(--gold); cursor: pointer; font-size: 18px; transition: 0.3s; }
+        .start-btn:hover { background: var(--gold); color: #000; box-shadow: 0 0 20px var(--gold); }
+
+        /* 游戏界面 */
+        #stage { display: none; height: 100vh; grid-template-columns: 320px 1fr; }
+        #sidebar { background: #0f0f11; border-right: 1px solid #222; padding: 40px; display: flex; flex-direction: column; }
+        .stat-label { font-size: 12px; color: #555; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 5px; }
+        .stat-value { font-size: 22px; color: var(--gold); font-weight: bold; margin-bottom: 30px; }
+        
+        #main-area { display: flex; flex-direction: column; height: 100%; background: #080808; }
+        #text-log { flex-grow: 1; padding: 60px 100px; overflow-y: auto; scroll-behavior: smooth; }
+        #choice-panel { min-height: 250px; background: #0c0c0e; border-top: 1px solid #222; padding: 30px 100px; display: flex; flex-direction: column; justify-content: center; }
+
+        /* 文案样式 */
+        .story-p { line-height: 2; font-size: 17px; color: #aaa; margin-bottom: 25px; animation: fadeIn 0.8s; }
+        .thought { color: #666; font-style: italic; padding: 15px 25px; border-left: 3px solid #333; background: rgba(255,255,255,0.02); margin-bottom: 25px; }
+        .quote { background: rgba(74, 144, 226, 0.05); padding: 25px; border-radius: 4px; margin-bottom: 25px; border: 1px solid #1a1a1c; }
+        .name { color: var(--blue); font-weight: bold; font-size: 14px; margin-bottom: 10px; display: block; border-bottom: 1px solid #222; width: fit-content; padding-right: 30px; }
+
+        /* 交互 */
+        .opt-item { display: block; width: 100%; padding: 18px 25px; margin-bottom: 12px; background: #161618; border: 1px solid #333; color: #ddd; text-align: left; cursor: pointer; font-size: 15px; transition: 0.3s; }
+        .opt-item:hover { border-color: var(--gold); background: #1f1f22; transform: translateX(10px); color: #fff; }
+        .tag { color: var(--gold); font-weight: bold; margin-right: 15px; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div id="cover">
+    <h1 style="font-size: 50px; color: var(--gold); letter-spacing: 15px; margin-bottom: 10px;">向上社交</h1>
+    <p style="color: #444; letter-spacing: 5px; margin-bottom: 50px;">三界职场存亡录</p >
+    <button class="start-btn" onclick="enterChapter()">开启修行</button>
+</div>
+
+<div id="chapter-card" style="display:none;">
+    <div style="color: var(--gold); font-size: 18px; letter-spacing: 8px; margin-bottom: 20px;">第一卷</div>
+    <div style="color: #fff; font-size: 40px; letter-spacing: 12px;">御马监的权力陷阱</div>
+</div>
+
+<div id="stage">
+    <div id="sidebar">
+        <div style="width: 100%; height: 200px; background: #1a1a1c; border: 1px solid #333; margin-bottom: 30px; display: flex; align-items: center; justify-content: center; color: #444;">孙悟空</div>
+        <div class="stat-label">官阶位序</div>
+        <div class="stat-value" id="rank-ui">九品弼马温</div>
+        <div class="stat-label">权谋值</div>
+        <div class="stat-value" id="stat-ui">0</div>
+        <div style="margin-top: auto; font-size: 11px; color: #333; line-height: 1.6;">职场如战场，言语即刀枪。</div>
+    </div>
+    <div id="main-area">
+        <div id="text-log"></div>
+        <div id="choice-panel"></div>
+    </div>
+</div>
+
+<script>
+let gameStat = 0;
+
+const STORY = {
+    start: {
+        text: "你踏入御马监的那一刻，一股混杂着马尿臭气和陈年霉味的气息扑面而来。案几上，那叠名为‘后勤总目’的账本已经翻开了第一页，那刺眼的赤字仿佛在嘲笑每一个新来的官吏。在这里，你不是什么大圣，只是一个随时会被碾碎的芝麻官。",
+        thought: "这种亏空程度，若是老老实实签字，一旦审计官太白金星下凡，我便是第一个被祭旗的替死鬼。必须要先看清这滩水到底有多深。",
+        choices: [
+            { t: "A", d: "（按部就班）立刻唤来属下马官，要求他们对账。", n: "be_snitched" },
+            { t: "B", d: "（静观其变）先坐在主位上，翻看历年来的亏空规律。", n: "watch_records" },
+            { t: "C", d: "（潜行观察）避开众人，去查看马厩里的天马排泄物。", n: "check_stables" }
+        ]
+    },
+    be_snitched: {
+        text: "马官们面面相觑，虽然卑躬屈膝，眼神里却藏着一丝讥讽。你还没问出个所以然，后院就传来了重重的皮靴声——有人去给‘大人物’报信了。",
+        choices: [{ t: "!", d: "等待局势变化...", n: "giant_appears" }]
+    },
+    watch_records: {
+        text: "你耐着性子翻阅。发现每逢月中，仙草的消耗便会激增，而那几天恰好是南天门守将换班的日子。你心中有了底：这是内外勾结的集体贪腐。",
+        choices: [{ t: "!", d: "此时，门外传来酒气...", n: "giant_appears" }]
+    },
+    check_stables: {
+        text: "你在马厩角落翻开那些天马的粪便，里面全是未消化的粗劣草根，根本没有仙草的残余。这意味着，账面上那昂贵的仙草，一根都没进过马嘴。",
+        choices: [{ t: "!", d: "一阵沉重的脚步声打断了你的思绪...", n: "giant_appears" }]
+    },
+    giant_appears: {
+        text: "‘嘭！’房门被蛮力撞开。巨灵神那铁塔般的身躯堵住了阳光，他满脸横肉，手里攥着一份早已写好的公文。他大步流星走到你面前，酒气混合着杀意扑面而来。",
+        quote: { s: "巨灵神", c: "“新来的，别在账本里扣抠搜搜的。这马瘦了是因为天马思乡。赶紧把这份‘思乡汇报’签了，老哥哥保你以后在这御马监喝酒吃肉！”" },
+        choices: [
+            { t: "A", d: "（严词拒绝）“巨灵将军，这账目漏洞百出，思乡二字怎能平账？”", n: "death_end" },
+            { t: "B", d: "（懦弱从命）“既然是将军的意思，卑职照办就是。”", n: "scapegoat_end" },
+            { t: "C", d: "（反客为主）“将军此计甚妙，但若只是思乡，恐怕救不了火，反而会让太白金星起疑。”", n: "negotiate_1" }
+        ]
+    },
+    negotiate_1: {
+        text: "巨灵神本已准备离开，闻言猛地转过头，瞳孔微缩。他那磨盘大的手掌按在了你的肩膀上，压得案几格格作响。这是一种无声的死亡威胁。",
+        quote: { s: "巨灵神", c: "“起疑？你是说，本将这方子不管用？孙悟空，别以为当了个官，你就真把自己当个东西了。”" },
+        thought: "他在害怕。如果他真的有恃无恐，此刻已经动手了。他需要一个更完美的谎言来填补内心的恐惧。",
+        choices: [
+            { t: "A", d: "（硬刚到底）“威胁卑职无用，这公文我断然不签！”", n: "death_end" },
+            { t: "B", d: "（由于恐惧而妥协）“我……我也只是担心将军，还是按将军说的办吧。”", n: "scapegoat_end" },
+            { t: "C", d: "（抛出情报）“将军且慢。卑职路过南天门时，瞧见猪八戒正跟太白金星的亲信耳语……”", n: "negotiate_2" }
+        ]
+    },
+    negotiate_2: {
+        text: "听到‘猪八戒’和‘太白金星’，巨灵神原本狂傲的神情僵住了。天庭文官与后勤将领的私下接触，向来是他们这些基层武将的噩梦。他终于松开了手，眼神变得游离不定。",
+        quote: { s: "巨灵神", c: "“那呆子……他管他的后勤补给，我管我的御马监，他能嚼什么舌根？”" },
+        choices: [
+            { t: "A", d: "“他可能已经掌握了你偷卖仙草的实据。”", n: "death_end" },
+            { t: "B", d: "“可能只是巧合，将军不必多虑。”", n: "ignore_end" },
+            { t: "C", d: "“不仅有关系。咱们得在报告里‘死命夸奖’八戒，夸他补给极度及时……”", n: "final_step" }
+        ]
+    },
+    final_step: {
+        text: "你凑到巨灵神耳边，声音极其冷静，却充满毒药般的诱惑力。你详细解释了‘捧杀’的策略：只要咱们夸得够狠，这马还是瘦，那就是他猪八戒送的料有问题，或者路途被调包了。",
+        thought: "这一步走完，巨灵神就彻底成了老孙手中对付武曲星君的棋子。他没有退路，只能跟我联手。",
+        choices: [
+            { t: "A", d: "（最后反悔）“算了吧，这计策太阴了。”", n: "ignore_end" },
+            { t: "B", d: "（出卖对方）“其实，这是猪八戒教我这么说的。”", n: "death_end" },
+            { t: "C", d: "（敲定同盟）“只要将军点头，这报告我来执笔，保证让那呆子有苦说不出。”", n: "win_1" }
+        ]
+    },
+    death_end: { text: "<h2 style='color:var(--red)'>【结局：血溅监房】</h2><p class='story-p'>你低估了武将派系的残暴。巨灵神冷哼一声：‘既然你不能为我所用，那就别用了。’他利用职务法阵直接将你镇压，你化作了一缕冤魂。职场博弈，孤军奋战只有死路一条。</p >", choices: [{ t: "!", d: "重入轮回", n: "reset" }] },
+    scapegoat_end: { text: "<h2 style='color:var(--red)'>【结局：替罪之羊】</h2><p class='story-p'>你签了那份报告。次日审计，太白金星当众指着你的鼻子：‘思乡？这天马分明是饿了数月！’巨灵神一巴掌将你扇倒：‘全是这妖猴贪墨了公款！’你被贬凡间，官路断绝。</p >", choices: [{ t: "!", d: "重入轮回", n: "reset" }] },
+    ignore_end: { text: "<h2 style='color:var(--red)'>【结局：平庸之死】</h2><p class='story-p'>你选择了中庸之道，却也失去了博弈的入场券。你在这马厩里蹉跎了百年，最终被天庭优化裁员。职场平庸，本身就是一种慢性自杀。</p >", choices: [{ t: "!", d: "重入轮回", n: "reset" }] },
+    win_1: {
+        text: "<h2 style='color:var(--gold)'>【达成：第一阶段博弈胜利】</h2><p class='story-p'>巨灵神先是一愣，随即发出了震天动地的狂笑。他重重地拍了拍你的肩膀：‘好！好一招极度及时！兄弟，老哥哥以前看走眼了，你这猴头，天生是吃这碗饭的！’</p ><p class='story-p'>你不仅保住了命，还拿到了巨灵神这个武将派系的投名状。权谋值提升！你已成功在天庭立足，但更大的审计风暴，即将在瑶池开启……</p >",
+        choices: [{ t: "GO", d: "步入深渊：开启第二章", n: "next_chap" }]
+    }
+};
+
+function enterChapter() {
+    document.getElementById('cover').style.display = 'none';
+    const card = document.getElementById('chapter-card');
+    card.style.display = 'flex';
+    setTimeout(() => {
+        card.style.display = 'none';
+        document.getElementById('stage').style.display = 'grid';
+        renderNode('start');
+    }, 2500);
+}
+
+function renderNode(key) {
+    if(key === 'reset') { location.reload(); return; }
+    if(key === 'next_chap') { alert("第二章：瑶池审计 正在加载中...（博弈感正在构建）"); return; }
+    
+    const node = STORY[key];
+    const log = document.getElementById('text-log');
+    const hub = document.getElementById('choice-panel');
+    
+    let html = `<div class="story-p">${node.text}</div>`;
+    if(node.thought) html += `<div class="thought">${node.thought}</div>`;
+    if(node.quote) html += `<div class="quote"><span class="name">${node.quote.s}</span>“${node.quote.c}”</div>`;
+    
+    log.innerHTML = html;
+    log.scrollTop = 0;
+
+    hub.innerHTML = node.choices.map(c => `
+        <button class="opt-item" onclick="handleSelect('${c.n}')">
+            ${c.t === '!' ? '' : '<span class="tag">[选项 '+c.t+']</span>'} ${c.d}
+        </button>
+    `).join('');
+}
+
+function handleSelect(nextKey) {
+    if(nextKey === 'win_1') {
+        gameStat += 70;
+        document.getElementById('stat-ui').innerText = gameStat;
+        document.getElementById('rank-ui').innerText = "六品协理仙官";
+    }
+    renderNode(nextKey);
+}
+</script>
+</body>
+</html>

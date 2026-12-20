@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>向上社交：第二章 - 瑶池审计</title>
+    <style>
+        :root { --gold: #d4af37; --bg: #050505; --text: #ccc; --blue: #4a90e2; --red: #b00; --purple: #9370db; }
+        body, html { margin: 0; padding: 0; height: 100%; background: #000; color: var(--text); font-family: "PingFang SC", serif; overflow: hidden; }
+        
+        /* 章节转场 */
+        #chapter-card { position: fixed; inset: 0; background: #000; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 2000; animation: fadeOut 3s forwards; animation-delay: 2s; }
+        
+        /* 游戏界面 */
+        #stage { display: grid; height: 100vh; grid-template-columns: 320px 1fr; }
+        #sidebar { background: #0f0f11; border-right: 1px solid #222; padding: 40px; display: flex; flex-direction: column; }
+        .stat-label { font-size: 12px; color: #555; letter-spacing: 2px; margin-bottom: 5px; }
+        .stat-value { font-size: 22px; color: var(--gold); font-weight: bold; margin-bottom: 30px; }
+        
+        #main-area { display: flex; flex-direction: column; height: 100%; background: #080808; position: relative; }
+        #text-log { flex-grow: 1; padding: 60px 100px; overflow-y: auto; scroll-behavior: smooth; }
+        #choice-panel { min-height: 250px; background: #0c0c0e; border-top: 1px solid #222; padding: 30px 100px; display: flex; flex-direction: column; justify-content: center; }
+
+        /* 文案样式 */
+        .story-p { line-height: 2.2; font-size: 17px; color: #bbb; margin-bottom: 25px; animation: fadeIn 0.8s; }
+        .thought { color: #777; font-style: italic; padding: 15px 25px; border-left: 3px solid #444; background: rgba(255,255,255,0.02); margin-bottom: 25px; }
+        .quote { background: rgba(147, 112, 219, 0.05); padding: 25px; border-radius: 4px; margin-bottom: 25px; border: 1px solid #2a2a2e; }
+        .speaker-name { color: var(--purple); font-weight: bold; font-size: 15px; margin-bottom: 10px; display: block; border-bottom: 1px solid #333; width: fit-content; padding-right: 30px; }
+
+        /* 交互按钮 */
+        .opt-item { display: block; width: 100%; padding: 18px 25px; margin-bottom: 12px; background: #161618; border: 1px solid #333; color: #ddd; text-align: left; cursor: pointer; font-size: 15px; transition: 0.3s; }
+        .opt-item:hover { border-color: var(--gold); background: #1f1f22; transform: translateX(10px); color: #fff; }
+        .tag { color: var(--gold); font-weight: bold; margin-right: 15px; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeOut { to { opacity: 0; visibility: hidden; } }
+    </style>
+</head>
+<body>
+
+<div id="chapter-card">
+    <div style="color: var(--gold); font-size: 18px; letter-spacing: 8px; margin-bottom: 20px;">第二卷</div>
+    <div style="color: #fff; font-size: 40px; letter-spacing: 12px;">瑶池审计的波谲云诡</div>
+</div>
+
+<div id="stage">
+    <div id="sidebar">
+        <div style="width: 100%; height: 200px; background: #1a1a1c; border: 1px solid #333; margin-bottom: 30px; display: flex; align-items: center; justify-content: center; color: #444; font-weight: bold;">孙悟空</div>
+        <div class="stat-label">当前身份</div>
+        <div class="stat-value">六品协理仙官</div>
+        <div class="stat-label">权谋位阶值</div>
+        <div class="stat-value" id="stat-ui">70</div>
+        <div style="margin-top: auto; font-size: 11px; color: #444; line-height: 1.6;">“在高位者眼中，真相只是权衡后的副产品。”</div>
+    </div>
+    <div id="main-area">
+        <div id="text-log"></div>
+        <div id="choice-panel"></div>
+    </div>
+</div>
+
+<script>
+let currentStat = 70;
+
+const STORY_S2 = {
+    start: {
+        text: "瑶池偏殿，香烟缭绕，但这仙气中却透着一股肃杀之意。太白金星端坐在金丝楠木案后，手中轻轻拨弄着那份你与巨灵神共同炮制的‘思乡汇报’。殿外，猪八戒正焦急地踱步，而巨灵神则假装看天，手心却已渗出了冷汗。",
+        thought: "这不是简单的对账，这是文官派系对武将地盘的渗透。太白金星那双浑浊却锐利的眼，正透过云烟审视着我。只要一句话说错，这‘协理仙官’的位子还没坐热就要变成天牢的枷锁。",
+        choices: [
+            { t: "A", d: "（先发制人）主动上前行礼，询问审计是否有疑点。", n: "audit_aggressive" },
+            { t: "B", d: "（低调守拙）静候太白金星发问，不露任何声色。", n: "audit_passive" },
+            { t: "C", d: "（观察环境）目光掠过殿内卷宗，寻找可利用的破绽。", n: "audit_observe" }
+        ]
+    },
+    audit_observe: {
+        text: "你敏锐地发现，在太白金星的案头旁，放着一份来自‘广寒宫’的供货签单。你心中一动：猪八戒前些日子似乎在那边闹过动静。这或许就是切入点。",
+        choices: [{ t: "!", d: "此时，太白金星缓缓开口了...", n: "taibai_first_question" }]
+    },
+    audit_passive: {
+        text: "太白金星任由香烟燃尽，沉默在偏殿内蔓延。这种无形的心理压力让巨灵神的呼吸都变得粗重了。终于，太白金星放下了汇报。",
+        choices: [{ t: "!", d: "他抬头看向你...", n: "taibai_first_question" }]
+    },
+    audit_aggressive: {
+        text: "太白金星微微抬头，嘴角挂着一抹若有若无的笑意。‘孙小友，在天庭，走得太快的人往往容易被门槛绊倒。’这句告诫让原本紧绷的气氛更加凝重。",
+        choices: [{ t: "!", d: "他指了指账本...", n: "taibai_first_question" }]
+    },
+    taibai_first_question: {
+        text: "太白金星手指在‘思乡’二字上轻轻一弹。声音虽然苍老，却带着不容置疑的威严。",
+        quote: { s: "太白金星", c: "“思乡？这天马乃是仙界灵种，若因思乡而瘦，何以马粪中尽是霉坏之物，却无半粒仙草之精？孙大人，你这笔下的‘文采’，可真让老朽佩服啊。”" },
+        choices: [
+            { t: "A", d: "（极力辩解）“星君明鉴，那是因为天马忧郁，肠胃不振导致的。”", n: "death_stupid" },
+            { t: "B", d: "（推卸责任）“卑职只是代笔，具体情况还得问巨灵将军。”", n: "death_betray" },
+            { t: "C", d: "（顺水推舟）“星君法眼如炬。实不相瞒，正是因为补给送得‘太及时’，才坏了事。”", n: "negotiate_logic_1" }
+        ]
+    },
+    negotiate_logic_1: {
+        text: "‘太及时？’太白金星停下了拨弄茶盖的手，双眼微眯。他身后的巨灵神猛地打了个冷颤，显然没明白你为什么还要抛出这个危险的借口。",
+        quote: { s: "太白金星", c: "“送得准时反倒坏了事？这三界之内，老朽还是第一次听到这种说法。你且说来，若是说不通，这瑶池的柱子上，怕是又要添一道猴子的锁链了。”" },
+        thought: "他在等你入套。如果我直接指控八戒，那是挑拨离间；我必须把这件事包装成一个‘后勤事故’。",
+        choices: [
+            { t: "A", d: "“是因为八戒大哥送的料太多，马吃撑了。”", n: "death_stupid" },
+            { t: "B", d: "“是因为路途遥远，草料在路上变质了。”", n: "death_scapegoat" },
+            { t: "C", d: "“是因为送得太巧——每次都在审计前突击补给，掩盖了长期的亏空。”", n: "negotiate_logic_2" }
+        ]
+    },
+    negotiate_logic_2: {
+        text: "你这番话简直是在太白金星的雷区上跳舞。这不仅是在说御马监亏空，更是在暗指有人在帮着掩盖亏空。殿外的猪八戒已经忍不住想闯进来了。",
+        quote: { s: "太白金星", c: "“你的意思是，有人在故意利用补给时间差，来帮巨灵神作假？那你在这其中，又扮演了什么角色？”" },
+        choices: [
+            { t: "A", d: "（表忠心）“卑职是受巨灵神胁迫，才不得不为之！”", n: "death_betray" },
+            { t: "B", d: "（装糊涂）“卑职人微言轻，只是察觉到流程上有异。”", n: "death_scapegoat" },
+            { t: "C", d: "（抛出实证）“卑职在八戒大哥的后勤车队里，发现了一些不该出现在那里的‘广寒宫月华草’。”", n: "final_trap" }
+        ]
+    },
+    final_trap: {
+        text: "月华草！这种只有在广寒宫才能生长的名贵药草，绝不应该出现在普通的马匹草料中。太白金星的脸色终于彻底沉了下来。他知道猪八戒经常去广寒宫献殷勤，但这如果牵扯到公款私用，性质就全变了。",
+        quote: { s: "太白金星", c: "“月华草……若是属实，这不仅是御马监的亏空，更是后勤监的监守自盗。孙大人，你可知道诬陷天蓬元帅是什么后果？”" },
+        thought: "最后一博。只要我能证明草料里的残留，巨灵神的贪腐就变成了‘被动受损’，而八戒就成了‘利益输送’的主谋。",
+        choices: [
+            { t: "A", d: "“卑职这就带星君去查验马厩！”", n: "win_chapter_2" },
+            { t: "B", d: "“其实我也没看清，可能是认错了。”", n: "death_stupid" },
+            { t: "C", d: "“不仅是马厩，星君请看这账本夹层，里面有八戒收草的私印……”", n: "win_chapter_2" }
+        ]
+    },
+    death_stupid: { text: "<h2 style='color:var(--red)'>【结局：愚不可及】</h2><p class='story-p'>太白金星叹了口气。‘孙悟空，在这种场合玩弄这种三岁小孩的谎言，你太轻视天庭的智商了。’你被以欺君罪剥夺官阶，贬下凡间。</p >", choices: [{ t: "!", d: "重入轮回", n: "reset" }] },
+    death_betray: { text: "<h2 style='color:var(--red)'>【结局：反噬而亡】</h2><p class='story-p'>你当面出卖了巨灵神。还没等太白金星定罪，巨灵神便暴起杀人。太白金星只是冷眼旁观。职场背叛者，从来没有好下场。</p >", choices: [{ t: "!", d: "重入轮回", n: "reset" }] },
+    death_scapegoat: { text: "<h2 style='color:var(--red)'>【结局：弃子命运】</h2><p class='story-p'>你的证据不足，太白金星为了平息武将怒火，顺势将你推出来当了平民愤的棋子。你被罚去斩妖台。职场平庸者，往往是博弈的第一牺牲品。</p >", choices: [{ t: "!", d: "重入轮回", n: "reset" }] },
+    win_chapter_2: {
+        text: "<h2 style='color:var(--gold)'>【达成：第二章胜利】</h2><p class='story-p'>太白金星沉默了良久，突然露出了长辈般的慈祥笑容：‘好，好一个月华草。孙大人，你这双眼睛比二郎神的第三只眼还要毒啊。’</p ><p class='story-p'>审计会散了。巨灵神擦着冷汗对你千恩万谢，猪八戒则骂骂咧咧地被带去问话。你不仅洗清了干系，还无意间卷入了太白金星针对天蓬元帅的政治清洗。权谋值爆表！</p >",
+        choices: [{ t: "NEXT", d: "晋升：开启第三章：凌霄殿的暗流", n: "next_chap" }]
+    }
+};
+
+function renderNode(key) {
+    if(key === 'reset') { location.reload(); return; }
+    if(key === 'next_chap') { alert("第三章：凌霄殿的暗流 正在精密构建中..."); return; }
+    
+    const node = STORY_S2[key];
+    const log = document.getElementById('text-log');
+    const hub = document.getElementById('choice-panel');
+    
+    let html = `<div class="story-p">${node.text}</div>`;
+    if(node.thought) html += `<div class="thought">${node.thought}</div>`;
+    if(node.quote) html += `<div class="quote"><span class="speaker-name">${node.quote.s}</span>“${node.quote.c}”</div>`;
+    
+    log.innerHTML = html;
+    log.scrollTop = 0;
+
+    hub.innerHTML = node.choices.map(c => `
+        <button class="opt-item" onclick="handleS2Select('${c.n}')">
+            ${c.t === '!' ? '' : '<span class="tag">[选项 '+c.t+']</span>'} ${c.d}
+        </button>
+    `).join('');
+}
+
+function handleS2Select(nextKey) {
+    if(nextKey === 'win_chapter_2') {
+        currentStat += 100;
+        document.getElementById('stat-ui').innerText = currentStat;
+    }
+    renderNode(nextKey);
+}
+
+// 启动执行
+setTimeout(() => {
+    document.getElementById('stage').style.display = 'grid';
+    renderNode('start');
+}, 5000); // 等待章节卡显示完毕
+</script>
+</body>
+</html>

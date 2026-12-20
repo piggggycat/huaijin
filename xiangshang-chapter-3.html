@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>向上社交：第三章 - 凌霄殿的暗流</title>
+    <style>
+        :root { --gold: #d4af37; --bg: #050505; --text: #ccc; --emperor: #ffdf00; }
+        body, html { margin: 0; padding: 0; height: 100%; background: #000; color: var(--text); font-family: "PingFang SC", serif; overflow: hidden; }
+        
+        #chapter-card { position: fixed; inset: 0; background: #000; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 2000; animation: fadeOut 3s forwards; animation-delay: 2s; }
+        
+        #stage { display: grid; height: 100vh; grid-template-columns: 320px 1fr; }
+        #sidebar { background: #0f0f11; border-right: 1px solid #333; padding: 40px; display: flex; flex-direction: column; }
+        .stat-label { font-size: 12px; color: #555; letter-spacing: 2px; margin-bottom: 5px; }
+        .stat-value { font-size: 22px; color: var(--gold); font-weight: bold; margin-bottom: 30px; }
+        
+        #main-area { display: flex; flex-direction: column; height: 100%; background: radial-gradient(circle at center, #111 0%, #080808 100%); position: relative; }
+        #text-log { flex-grow: 1; padding: 60px 100px; overflow-y: auto; scroll-behavior: smooth; }
+        #choice-panel { min-height: 280px; background: #0c0c0e; border-top: 2px solid #222; padding: 30px 100px; display: flex; flex-direction: column; justify-content: center; }
+
+        .story-p { line-height: 2.2; font-size: 17px; color: #bbb; margin-bottom: 25px; animation: fadeIn 0.8s; }
+        .thought { color: #888; font-style: italic; padding: 15px 25px; border-left: 3px solid var(--gold); background: rgba(212, 175, 55, 0.05); margin-bottom: 25px; }
+        .emperor-quote { background: rgba(255, 223, 0, 0.05); padding: 30px; border-radius: 4px; margin-bottom: 25px; border: 1px solid rgba(212, 175, 55, 0.3); position: relative; }
+        .speaker-name { color: var(--gold); font-weight: bold; font-size: 15px; margin-bottom: 10px; display: block; border-bottom: 1px solid #444; width: fit-content; padding-right: 30px; }
+
+        .opt-item { display: block; width: 100%; padding: 18px 25px; margin-bottom: 12px; background: #161618; border: 1px solid #333; color: #ddd; text-align: left; cursor: pointer; font-size: 15px; transition: 0.3s; }
+        .opt-item:hover { border-color: var(--gold); background: #1f1f22; transform: translateX(10px); color: #fff; }
+        .tag { color: var(--gold); font-weight: bold; margin-right: 15px; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeOut { to { opacity: 0; visibility: hidden; } }
+    </style>
+</head>
+<body>
+
+<div id="chapter-card">
+    <div style="color: var(--gold); font-size: 18px; letter-spacing: 8px; margin-bottom: 20px;">第三卷</div>
+    <div style="color: #fff; font-size: 40px; letter-spacing: 12px;">凌霄殿的暗流</div>
+</div>
+
+<div id="stage">
+    <div id="sidebar">
+        <div style="width: 100%; height: 200px; background: #1a1a1c; border: 1px solid #444; margin-bottom: 30px; display: flex; align-items: center; justify-content: center; color: var(--gold); font-size: 24px;">孙悟空</div>
+        <div class="stat-label">位阶</div>
+        <div class="stat-value">六品协理仙官</div>
+        <div class="stat-label">权谋位阶值</div>
+        <div class="stat-value" id="stat-val">170</div>
+        <div style="margin-top: auto; font-size: 11px; color: #444; line-height: 1.6;">“在凌霄殿，沉默并不代表安全，它代表你正在被所有人瞄准。”</div>
+    </div>
+    <div id="main-area">
+        <div id="text-log"></div>
+        <div id="choice-panel"></div>
+    </div>
+</div>
+
+<script>
+let currentStat = 170;
+
+const STORY_S3 = {
+    start: {
+        text: "你跟在太白金星身后，踏上了凌霄宝殿。这里的金砖能映照出每个人的野心。珠帘之后，玉皇大帝的身影模糊而威严。武曲星君、托塔天王等重臣分立两侧，殿内的空气仿佛被冻结。太白金星低声叮嘱：‘今日陛下亲审审计案，孙大人，你的每一个字都关系到这殿里一半人的身家性命。’",
+        thought: "老孙看出来了，这哪是审计，这是太白金星要借我的手，剪掉武将派系的羽翼。玉帝不说话，是因为他在等一个能替他背锅的人，把这层纸捅破。",
+        choices: [
+            { t: "A", d: "（规矩行礼）按照仙界礼仪，三跪九叩，表现得诚惶诚恐。", n: "etiquette_normal" },
+            { t: "B", d: "（孤傲而立）挺直腰杆，目视珠帘，展现‘齐天’之志。", n: "death_arrogant" },
+            { t: "C", d: "（眼神博弈）低头顺目，但余光不停扫视武曲星君和玉帝的反应。", n: "etiquette_c" }
+        ]
+    },
+    etiquette_normal: {
+        text: "你表现得像个标准的卑微小官。百官中传出一声若有若无的冷笑。太白金星微微皱眉，他似乎觉得你这块‘刀片’不够锋利。",
+        choices: [{ t: "!", d: "玉帝的声音从帘后传来...", n: "jade_emperor_speaks" }]
+    },
+    etiquette_c: {
+        text: "你收敛了野性，却在眼波转动间锁定了武曲星君紧握剑柄的双手。你知道，他怕了。玉帝在帘后发出了一声意味深长的轻哼，这是一种对你‘灵动’的认可。",
+        choices: [{ t: "!", d: "玉帝的声音缓缓响起...", n: "jade_emperor_speaks" }]
+    },
+    jade_emperor_speaks: {
+        text: "“孙悟空。”玉帝的声音听不出任何喜怒，“太白星君荐你协理审计。朕问你，御马监的亏空，与天蓬元帅的后勤监，究竟有何关联？”",
+        emperor_quote: { s: "玉皇大帝", c: "“实话实说。若有半句虚言，这殿前的斩妖台，便为你而设。”" },
+        choices: [
+            { t: "A", d: "（直接指控）“回陛下，天蓬元帅私卖仙草，证据确凿！”", n: "death_radical" },
+            { t: "B", d: "（打太极）“微臣初来乍到，或许其中有误会。”", n: "death_weak" },
+            { t: "C", d: "（以退为进）“微臣不敢断言元帅有罪，但‘月华草’入马厩，确实违反了天庭《仙物管制条约》第三条……”" , n: "negotiate_law" }
+        ]
+    },
+    negotiate_law: {
+        text: "你不谈贪腐，只谈条条框框。武曲星君脸色大变，这种‘程序正义’的指控最难防御，因为它不看动机，只看事实。太白金星在旁轻咳一声：‘陛下，孙大人所言极是，程序之弊，胜于贪墨。’",
+        emperor_quote: { s: "武曲星君", c: "“陛下！这泼猴信口开河！天蓬元帅乃是为军备筹谋，岂容他这般污蔑！”" },
+        thought: "武曲星君急了。他一跳出来，我就能把他也拉下水。天庭的审计，从来不是查一个人，而是查一串人。",
+        choices: [
+            { t: "A", d: "（正面反击）“星君如此着急，难道这草料里也有你的一份？”", n: "death_radical" },
+            { t: "B", d: "（装傻）“微臣只是读法条，星君为何动怒？”", n: "negotiate_2" },
+            { t: "C", d: "（精准打击）“星君息怒。其实微臣更担心的是，这月华草若流向妖界，那便是通敌的重罪，星君不会不知道吧？”", n: "negotiate_3" }
+        ]
+    },
+    negotiate_2: {
+        text: "你的装傻让武曲星君一拳打在棉花上，但也显得你底气不足。玉帝的珠帘晃动了一下，他似乎在等待更劲爆的筹码。",
+        choices: [{ t: "!", d: "你深吸一口气...", n: "negotiate_3" }]
+    },
+    negotiate_3: {
+        text: "‘通敌’二字一出，凌霄殿内死寂一片。巨灵神在殿角已经吓得瘫软。你从怀中掏出那份在御马监深处搜到的、带有武曲星君私印的‘废弃草料单’。",
+        thought: "这是第一章调查时埋下的伏笔。如果你当时选了 A 或 B，你根本拿不到这张纸。",
+        choices: [
+            { t: "A", d: "（当众呈上）请玉帝亲览账本。", n: "win_stage_1" },
+            { t: "B", d: "（先给太白）让太白金星做中间人。", n: "win_stage_1" },
+            { t: "C", d: "（隐晦示警）“陛下，有些单据，臣想单独呈送给大理司，以免惊扰圣听。”", n: "win_final" }
+        ]
+    },
+    win_final: {
+        text: "这一招‘单独呈送’极高。你给了玉帝面子，给了太白金星台阶，同时也给武曲星君留了一道名为‘待定’的死刑。玉帝终于挥了挥手：‘宣，孙悟空协理有功，赐座。武曲、天蓬暂且禁足，由孙悟空继续彻查。’",
+        thought: "赢了。不仅洗清了嫌疑，还拿到了‘彻查权’。这可是天庭最香的‘尚方宝剑’。不过我知道，第四章的暗杀，今晚就会开始。",
+        choices: [{ t: "GO", d: "接受赐封：开启第四章 - 权力之巅的暗杀", n: "next_chap" }]
+    },
+    win_stage_1: {
+        text: "虽然你也赢了，但你表现得太张扬，让玉帝觉得你是个不可控的疯子。虽然官阶升了，但你的寿命也进入了倒计时。",
+        choices: [{ t: "GO", d: "继续潜行：开启第四章", n: "next_chap" }]
+    },
+    death_arrogant: { text: "<h2 style='color:var(--red)'>【结局：狂徒之死】</h2><p class='story-p'>在凌霄殿不跪不拜？你还没开口，四大天王便已将你按倒。玉帝只说了一个字：‘斩。’职场可以有骨气，但不能没脑子。</p >", choices: [{ t: "!", d: "重入轮回", n: "reset" }] },
+    death_radical: { text: "<h2 style='color:var(--red)'>【结局：孤臣受辱】</h2><p class='story-p'>你太急于定罪，却忘了天蓬元帅在天庭根基深厚。武将集团集体弹劾你，玉帝为了安抚军心，直接将你打入天牢。</p >", choices: [{ t: "!", d: "重入轮回", n: "reset" }] },
+    death_weak: { text: "<h2 style='color:var(--red)'>【结局：废子出局】</h2><p class='story-p'>你试图左右逢源，但在玉帝眼中，一个不敢说真话的棋子毫无价值。你被撤销官阶，送回御马监继续喂马。</p >", choices: [{ t: "!", d: "重入轮回", n: "reset" }] }
+};
+
+function renderNode(key) {
+    if(key === 'reset') { location.reload(); return; }
+    if(key === 'next_chap') { alert("第四章：权力之巅的暗杀 正在加载（这是目前为止博弈难度最高的一章）..."); return; }
+    
+    const node = STORY_S3[key];
+    const log = document.getElementById('text-log');
+    const hub = document.getElementById('choice-panel');
+    
+    let html = `<div class="story-p">${node.text}</div>`;
+    if(node.thought) html += `<div class="thought">${node.thought}</div>`;
+    if(node.emperor_quote) html += `<div class="emperor-quote"><span class="speaker-name">${node.emperor_quote.s}</span>“${node.emperor_quote.c}”</div>`;
+    
+    log.innerHTML = html;
+    log.scrollTop = 0;
+
+    hub.innerHTML = node.choices.map(c => `
+        <button class="opt-item" onclick="handleS3Select('${c.n}')">
+            ${c.t === '!' ? '' : '<span class="tag">[选项 '+c.t+']</span>'} ${c.d}
+        </button>
+    `).join('');
+}
+
+function handleS3Select(nextKey) {
+    if(nextKey === 'win_final') {
+        currentStat += 150;
+        document.getElementById('stat-val').innerText = currentStat;
+    }
+    renderNode(nextKey);
+}
+
+// 延迟启动
+setTimeout(() => {
+    document.getElementById('stage').style.display = 'grid';
+    renderNode('start');
+}, 5000);
+</script>
+</body>
+</html>
