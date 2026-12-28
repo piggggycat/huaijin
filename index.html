@@ -389,6 +389,58 @@
     .explore-grid,.ai-grid{grid-template-columns:1fr}
     .xcard{padding:24px 24px 26px}
   }
+
+  /* ---------- 手机端专属优化（不影响桌面） ---------- */
+  @media (max-width:640px){
+    .wrap{padding:0 18px}
+    .nav{min-height:0;padding-top:10px;padding-bottom:6px;gap:8px}
+    .nav .brand{font-size:1.08rem;gap:7px}
+    .brand-hint{font-size:.62rem;padding:3px 8px}
+    .nav nav{gap:17px}
+    .nav nav a{font-size:.9rem;padding:5px 0}
+    .hero{padding:38px 20px 34px}
+    .hero-ornament{width:56px;height:56px;margin-bottom:20px}
+    .hero h1{font-size:3.1rem;margin-bottom:14px}
+    .roles{font-size:.98rem;margin-bottom:16px}
+    .hero .lede{font-size:1rem;line-height:1.85;margin-bottom:18px}
+    .name-hint{margin-top:10px;font-size:.84rem}
+    .scroll-hint{margin-top:26px}
+    .section{padding:44px 0}
+    .section h2.sec-title{font-size:1.95rem;margin-bottom:10px}
+    .sec-sub{font-size:.98rem;margin-bottom:30px;padding:0 4px}
+    .explore-grid,.ai-grid{gap:16px}
+    .xcard{padding:22px 22px 24px}
+    .xcard h3{font-size:1.32rem}
+    .xcard p{font-size:.95rem}
+    .hl-card{padding:24px 22px}
+    .hl-card h3{font-size:1.55rem}
+    .job-list{gap:16px}
+    .job{padding:24px 20px}
+    .job h3{font-size:1.42rem}
+    .job li{font-size:.98rem;line-height:1.75}
+    .acard{padding:20px 20px 22px}
+    .acard .thumb,.acard .thumb-art{height:178px;margin-bottom:14px}
+    .acard h3{font-size:1.38rem}
+    .featured{padding:26px 20px;margin-top:22px}
+    .featured h3{font-size:1.78rem}
+    .featured .subtitle{font-size:1.1rem}
+    .featured p{font-size:.99rem}
+    .steps{gap:8px 18px;font-size:.92rem}
+    .timeline{padding-left:28px}
+    .tl-item{padding-bottom:26px}
+    .tl-item h3{font-size:1.22rem}
+    .skill-groups{gap:20px}
+    .chips span{font-size:.9rem;padding:5px 14px}
+    footer{padding:46px 0 0}
+    .foot-grid{gap:30px;padding-bottom:38px}
+    .foot-contact{padding:14px 18px;gap:14px}
+    .foot-contact .v{font-size:1.08rem}
+    .about-body{padding:36px 18px calc(48px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .about-head h2{font-size:2.6rem}
+    .profile-card{padding:24px 20px}
+    .credo{padding:22px 20px 24px}
+    .trait{padding:20px 14px}
+  }
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
     .scroll-hint .arrow{animation:none}
